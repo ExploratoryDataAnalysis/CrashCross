@@ -1,7 +1,7 @@
 import { ReactNode, useState } from 'react';
 import type { Data } from 'plotly.js';
 import { FigureFrame } from '../components/FigureFrame';
-import { Plot, PALETTE } from '../components/Plot';
+import { Plot, PALETTE, useWidth } from '../components/Plot';
 import { DataTable, ErrorNote, Segmented, Spinner } from '../components/ui';
 import { Row, fmtFixed, fmtInt, fmtQ, useCsvs } from '../lib/data';
 
@@ -397,7 +397,7 @@ export function Figure3_6() {
     const z = rows.map((r) => vars.map((v) => num(r[v])));
     const nmat = vars.map((a) => vars.map((b) => d!.n.find((r) => r.index_0 === a)?.[b] ?? null));
     return {
-      type: 'heatmap', x: vars, y: vars, z, zmin: -1, zmax: 1, colorscale: 'RdBu', reversescale: true,
+      type: 'heatmap', x: vars, y: vars, z, zmin: -1, zmax: 1, colorscale: 'RdBu',
       text: z.map((r) => r.map((v) => (Number.isFinite(v) ? v.toFixed(2) : ''))) as unknown as string[], texttemplate: '%{text}',
       customdata: nmat as unknown as number[][],
       hovertemplate: '%{y} × %{x}<br>r = %{z:.4f}<br>pairwise n = %{customdata:,}<extra></extra>',
@@ -432,19 +432,24 @@ const SHARE_LABEL = 'Serious/fatal share among known-severity crashes (%)';
 
 function ShareBars({ rows, k, height }: { rows: Row[]; k: string; height: number }) {
   const r = [...rows].reverse();
+  const [box, w] = useWidth<HTMLDivElement>();
+  const narrow = w < 640;
   return (
+    <div ref={box}>
     <Plot
       ariaLabel={`Horizontal bars of serious/fatal share by ${k}.`}
       height={height}
       data={[{
         type: 'bar', orientation: 'h', y: r.map((x) => String(x[k])), x: col(r, 'share_percent') as number[],
         marker: { color: '#2a6690' },
-        text: r.map((x) => `${fmtFixed(x.share_percent, 1)}%  (n=${fmtInt(x.known_n)})`), textposition: 'outside', cliponaxis: false,
+        text: r.map((x) => `${fmtFixed(x.share_percent, 1)}%  (n=${fmtInt(x.known_n)})`), textposition: narrow ? 'auto' : 'outside', cliponaxis: false,
+        textfont: { size: narrow ? 9 : 12 },
         customdata: r.map((x) => [x.serious_fatal_n, x.known_n]),
         hovertemplate: '<b>%{y}</b><br>%{x:.3f}% serious/fatal<br>%{customdata[0]:,} of %{customdata[1]:,} known-severity records<extra></extra>',
       }]}
-      layout={{ margin: { t: 6, l: 170, r: 120, b: 46 }, xaxis: { title: { text: SHARE_LABEL } } }}
+      layout={{ margin: { t: 6, l: narrow ? 90 : 170, r: narrow ? 12 : 120, b: 46 }, xaxis: { title: { text: narrow ? 'Serious/fatal share (%) of known severity' : SHARE_LABEL } } }}
     />
+    </div>
   );
 }
 

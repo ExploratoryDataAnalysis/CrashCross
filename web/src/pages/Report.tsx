@@ -32,28 +32,20 @@ function usePrefersReducedMotion() {
 }
 
 /** One PDF page as canvas + selectable text layer. */
-function PdfPage({ doc, pageNumber, height, onVisible }: { doc: PDFDocumentProxy; pageNumber: number; height: number; onVisible?: (n: number) => void }) {
+function PdfPage({ doc, pageNumber, height, lazy = false }: { doc: PDFDocumentProxy; pageNumber: number; height: number; lazy?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const [shouldRender, setShouldRender] = useState(!onVisible);
+  const [shouldRender, setShouldRender] = useState(!lazy);
 
-  // Lazy rendering in scroll mode.
+  // Lazy rendering in scroll mode: render when within ~600px of the viewport.
   useEffect(() => {
-    if (!onVisible || !wrap.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setShouldRender(true);
-          if (e.intersectionRatio > 0.4) onVisible(pageNumber);
-        }
-      },
-      { rootMargin: '600px 0px', threshold: [0, 0.4, 0.6] },
-    );
+    if (!lazy || !wrap.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShouldRender(true), { rootMargin: '600px 0px' });
     io.observe(wrap.current);
     return () => io.disconnect();
-  }, [onVisible, pageNumber]);
+  }, [lazy]);
 
   useEffect(() => {
     if (!shouldRender) return;
@@ -143,11 +135,16 @@ export function ReportPage() {
   const [stageH, setStageH] = useState(700);
   const scrollBox = useRef<HTMLDivElement | null>(null);
   const total = doc?.numPages ?? 50;
+  const suppressVisible = useRef(0); // ignore page-visibility updates while we scroll programmatically
 
   useEffect(() => {
+    let alive = true;
     const task = pdfjs.getDocument({ url: PDF_URL });
-    task.promise.then(setDoc).catch((e: Error) => setError(e.message));
+    task.promise
+      .then((d) => alive && setDoc(d))
+      .catch((e: Error) => alive && setError(e.message));
     return () => {
+      alive = false; // ignore results of a load cancelled by unmount (e.g. StrictMode re-mount)
       task.destroy();
     };
   }, []);
@@ -184,7 +181,8 @@ export function ReportPage() {
       const t = Math.min(Math.max(1, target), total);
       if (effectiveMode === 'scroll') {
         setPage(t);
-        scrollBox.current?.querySelector(`[data-page="${t}"]`)?.scrollIntoView({ block: 'start' });
+        suppressVisible.current = Date.now() + 1200;
+        scrollWithin(scrollBox.current, t);
         return;
       }
       const cur = spreadFor(page, total);
@@ -231,7 +229,9 @@ export function ReportPage() {
     else document.exitFullscreen().catch(() => undefined);
   };
 
-  const onVisible = useCallback((n: number) => setPage(n), []);
+  const onVisible = useCallback((n: number) => {
+    if (Date.now() > suppressVisible.current) setPage(n);
+  }, []);
   const pages = useMemo(() => Array.from({ length: total }, (_, i) => i + 1), [total]);
   const [pageInput, setPageInput] = useState(String(page));
   useEffect(() => setPageInput(String(page)), [page]);
@@ -342,7 +342,7 @@ export function ReportPage() {
           </div>
         ) : (
           <div ref={(el) => { scrollBox.current = el; stage.current = el; }} className="flex-1 overflow-auto bg-[#e9e6df]">
-            <ScrollPages doc={doc} pages={pages} width={zoom} onVisible={onVisible} initialPage={page} />
+            <ScrollPages doc={doc} pages={pages} width={zoom} onVisible={onVisible} initialPage={page} onInitialScroll={() => { suppressVisible.current = Date.now() + 1500; }} />
           </div>
         )}
       </div>
@@ -355,23 +355,56 @@ export function ReportPage() {
   );
 }
 
-function ScrollPages({ doc, pages, width, onVisible, initialPage }: { doc: PDFDocumentProxy; pages: number[]; width: number; onVisible: (n: number) => void; initialPage: number }) {
+/** Scroll only the reader's own container (scrollIntoView would also scroll the window). */
+function scrollWithin(box: HTMLElement | null, n: number) {
+  const el = box?.querySelector<HTMLElement>(`[data-page="${n}"]`);
+  if (!box || !el) return;
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+}
+
+function ScrollPages({ doc, pages, width, onVisible, initialPage, onInitialScroll }: { doc: PDFDocumentProxy; pages: number[]; width: number; onVisible: (n: number) => void; initialPage: number; onInitialScroll: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(600);
+  const [w, setW] = useState<number | null>(null);
+  const didInitial = useRef(false);
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
     if (box.current) ro.observe(box.current);
     return () => ro.disconnect();
   }, []);
   // Page height from available width (A4 portrait ratio ≈ 1.294).
-  const h = Math.max(300, Math.min(w - 24, 900) * 1.294 * width);
+  const h = Math.max(300, Math.min((w ?? 600) - 24, 900) * 1.294 * width);
+  // Current page = the page occupying the top third of the reader, computed from geometry on scroll.
   useEffect(() => {
-    if (initialPage > 1) setTimeout(() => box.current?.querySelector(`[data-page="${initialPage}"]`)?.scrollIntoView({ block: 'start' }), 50);
+    const scroller = box.current?.parentElement;
+    if (!scroller) return;
+    let t = 0;
+    const onScroll = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        const line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
+        const els = box.current?.querySelectorAll<HTMLElement>('[data-page]') ?? [];
+        for (const el of els) {
+          const r = el.getBoundingClientRect();
+          if (r.top <= line && r.bottom >= line) return onVisible(Number(el.dataset.page));
+        }
+      }, 60);
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [onVisible]);
+  // Jump to the requested page once the real width is known (placeholder heights depend on it).
+  useEffect(() => {
+    if (w === null || didInitial.current) return;
+    didInitial.current = true;
+    if (initialPage > 1) {
+      onInitialScroll();
+      setTimeout(() => scrollWithin(box.current?.parentElement ?? null, initialPage), 30);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [w]);
   return (
     <div ref={box} className="flex flex-col items-center gap-4 p-3">
-      {pages.map((n) => <PdfPage key={`${n}-${Math.round(h)}`} doc={doc} pageNumber={n} height={h} onVisible={onVisible} />)}
+      {pages.map((n) => <PdfPage key={`${n}-${Math.round(h)}`} doc={doc} pageNumber={n} height={h} lazy />)}
     </div>
   );
 }

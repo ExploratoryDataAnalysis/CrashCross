@@ -213,7 +213,7 @@ def build_chart(df: pd.DataFrame, spec: dict[str, Any]) -> dict:
         if r is not None and not pd.isna(r):
             notes.append(f"Pearson r = {r:.3f} over {used:,} rows with both values.")
         groups = [(None, sub)] if not levels else [(lv, sub[sub[color] == lv]) for lv in levels]
-        traces = [{"type": "scattergl", "mode": "markers", "x": clean(p[x].tolist()), "y": clean(p[y].tolist()),
+        traces = [{"type": "scatter", "mode": "markers", "x": clean(p[x].tolist()), "y": clean(p[y].tolist()),
                    "name": str(lv) if lv is not None else f"{y} vs {x}", "marker": {"color": PALETTE[i % 8], "size": 5, "opacity": 0.6},
                    "hovertemplate": f"{x}: %{{x}}<br>{y}: %{{y}}<extra>%{{fullData.name}}</extra>"} for i, (lv, p) in enumerate(groups)]
         fig = {"data": traces, "layout": _layout(f"{y} vs {x}", x, y)}
@@ -260,7 +260,7 @@ def build_chart(df: pd.DataFrame, spec: dict[str, Any]) -> dict:
             raise ChartError("Choose between 2 and 15 numeric columns.")
         corr = correlation(df, cols, spec.get("method") or "pearson")
         fig = {"data": [{"type": "heatmap", "x": cols, "y": cols, "z": corr["matrix"], "zmin": -1, "zmax": 1,
-                         "colorscale": "RdBu", "reversescale": True, "customdata": corr["pairwise_n"],
+                         "colorscale": "RdBu", "customdata": corr["pairwise_n"],
                          "texttemplate": "%{z:.2f}", "hovertemplate": "%{y} × %{x}<br>r = %{z:.3f}<br>n = %{customdata:,}<extra></extra>"}],
                "layout": _layout(f"{corr['method'].title()} correlation", "", "", yaxis={"autorange": "reversed"})}
         rows = [{"row": a, **{b: corr["matrix"][i][j] for j, b in enumerate(cols)}} for i, a in enumerate(cols)]

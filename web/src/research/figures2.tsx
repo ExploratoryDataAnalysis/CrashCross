@@ -415,7 +415,7 @@ export function CurvesFigure() {
           height={440}
           data={[
             ...enhanced.filter((m) => c.data!.curves[m]).map((m) => ({
-              type: 'scattergl', mode: 'lines', name: CURVE_NAMES[m], line: { color: MODEL_COLOURS[CURVE_NAMES[m]], width: 2 },
+              type: 'scatter', mode: 'lines', name: CURVE_NAMES[m], line: { color: MODEL_COLOURS[CURVE_NAMES[m]], width: 2 },
               x: c.data!.curves[m][kind].x, y: c.data!.curves[m][kind].y,
               hovertemplate: kind === 'pr' ? `${CURVE_NAMES[m]}<br>Recall %{x:.3f}, precision %{y:.3f}<extra></extra>` : `${CURVE_NAMES[m]}<br>FPR %{x:.3f}, TPR %{y:.3f}<extra></extra>`,
             }) as Data),

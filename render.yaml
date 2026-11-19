@@ -1,0 +1,30 @@
+# Render Blueprint for the EDAgent API (FastAPI). The research website is static (web/) and
+# does not need this service. See docs/DEPLOYMENT.md before relying on the free plan.
+services:
+  - type: web
+    name: crashcross-edagent-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOWED_ORIGINS
+        sync: false          # e.g. https://crashcross.vercel.app
+      - key: ANTHROPIC_API_KEY
+        sync: false          # optional; leave unset to disable chat
+      - key: LLM_MODEL
+        value: claude-opus-5-5
+      - key: ALLOW_BYOK
+        value: "false"
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: MAX_SESSIONS
+        value: "20"
+      - key: SESSION_TTL_MINUTES
+        value: "60"

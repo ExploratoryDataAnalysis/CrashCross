@@ -13,7 +13,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
       output: {
-        manualChunks: { plotly: ['plotly.js-dist-min', 'react-plotly.js'], pdfjs: ['pdfjs-dist'] },
+        manualChunks: { plotly: ['plotly.js-cartesian-dist-min', 'react-plotly.js'], pdfjs: ['pdfjs-dist'] },
       },
     },
   },

@@ -165,6 +165,10 @@ export function Overview() {
               <ul className="list-disc space-y-1 pl-5">
                 {m.data.documented_report_differences.map((d) => <li key={d.check_id}>{d.reason}</li>)}
               </ul>
+              <p>
+                Website verification additionally found two confidence-limit roundings in the report prose (§3.7): pedestrian upper limit 12.0946
+                (printed 12.10) and rear-end lower limit 0.3949 (printed 0.40). Interactive views show the exported values.
+              </p>
             </div>
           ) : (
             <p className="mt-2 text-sm text-ink-faint">Loading provenance…</p>

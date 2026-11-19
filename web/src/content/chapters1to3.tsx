@@ -405,6 +405,9 @@ export function Chapter3() {
         <Callout kind="note" title="Export note">
           The exported v6 model formula also includes the validated speed-limit term (SPEED_LIMIT_VALID), which the sentence above does not
           enumerate. The exported formula is the exact one that was fitted; this difference is documented by the export verification.
+          Two confidence limits in the next paragraph are printed slightly differently from the exported estimates: the pedestrian upper
+          limit is 12.0946 (12.09 at two decimals; printed 12.10) and the rear-end lower limit is 0.3949 (0.39; printed 0.40). The figure and
+          its table below show the exported values; the report wording is kept unchanged.
         </Callout>
         <p>
           Compared with angle collisions, the adjusted odds ratio is 10.63 for pedestrian crashes (95% CI 9.35–12.10; q &lt; 0.001), 2.74 for

@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Data, Layout, Config } from 'plotly.js';
 
 // Plotly is large; load it on first chart render only.
 const LazyPlot = lazy(async () => {
   const [{ default: createPlotlyComponent }, Plotly] = await Promise.all([
     import('react-plotly.js/factory'),
-    import('plotly.js-dist-min'),
+    import('plotly.js-cartesian-dist-min'),
   ]);
   return { default: createPlotlyComponent((Plotly as { default?: unknown }).default ?? Plotly) };
 });
@@ -65,12 +65,38 @@ function deepMerge<T extends object>(a: T, b: Partial<T>): T {
   return out as T;
 }
 
+/** Width of an element, tracked with ResizeObserver. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(800);
+  useEffect(() => {
+    if (!ref.current) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
 export function Plot({ data, layout, height = 380, config, ariaLabel, onClick }: PlotProps) {
   const reduced = useReducedMotion();
+  const [box, width] = useWidth<HTMLDivElement>();
   const merged = deepMerge(baseLayout, { ...layout, height, autosize: true } as Partial<Layout>);
+  if (width < 640) {
+    // Phones: compact margins and fonts so the plotting area keeps most of the width.
+    const m = (merged.margin ?? {}) as { l?: number; r?: number; t?: number; b?: number };
+    merged.margin = { ...m, l: Math.min(m.l ?? 60, 90), r: Math.min(m.r ?? 20, 12) };
+    merged.font = { ...(merged.font ?? {}), size: 11 };
+    for (const ax of ['xaxis', 'yaxis'] as const) {
+      const a = (merged[ax] ?? {}) as Partial<Plotly.LayoutAxis>;
+      const t = a.title as { text?: string; font?: object } | undefined;
+      if (t && typeof t === 'object') a.title = { ...t, font: { size: 10 } } as Plotly.LayoutAxis['title'];
+      merged[ax] = a as Layout['xaxis'];
+    }
+  }
   if (reduced) (merged as Layout).transition = { duration: 0 } as Layout['transition'];
   return (
-    <div role="img" aria-label={ariaLabel} className="w-full">
+    <div ref={box} role="img" aria-label={ariaLabel} className="w-full min-w-0">
       <Suspense
         fallback={
           <div className="flex items-center justify-center text-sm text-ink-faint" style={{ height }}>
@@ -89,6 +115,7 @@ export function Plot({ data, layout, height = 380, config, ariaLabel, onClick }:
             responsive: true,
             modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
             toImageButtonOptions: { format: 'png', scale: 2 },
+            ...(width < 640 ? { displayModeBar: false } : {}),
             ...config,
           }}
         />
