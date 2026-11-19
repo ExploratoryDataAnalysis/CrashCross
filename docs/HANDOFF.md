@@ -4,7 +4,7 @@
 
 Working website and EDAgent API, committed on `main` of `ExploratoryDataAnalysis/CrashCross`.
 Everything in `docs/FEATURES.md` marked ✅ is implemented and was verified (see `docs/VALIDATION.md`).
-Not deployed yet.
+Deployment-ready for Vercel Hobby + Render Free (see `docs/DEPLOYMENT.md`, checked 2026-11-20); not deployed. Deploy from a **personal** GitHub repository (URL not yet provided). AI chat is disabled in the initial deployment (no key in `render.yaml`).
 
 ## How to resume
 
@@ -19,7 +19,8 @@ Not deployed yet.
 | Item | Owner action |
 | --- | --- |
 | Live AI chat untested against Anthropic | Set `ANTHROPIC_API_KEY` locally, ask 3–4 questions (in-scope, ambiguous, unrelated), confirm grounding labels; adjust `LLM_MODEL`/`LLM_EFFORT` if needed |
-| Deployment | Follow `docs/DEPLOYMENT.md`; Vercel Hobby cannot Git-connect an org repo → use CLI deploy or a Pro team; set `ALLOWED_ORIGINS` and `VITE_EDAGENT_API_URL` |
+| Deployment | Push to a personal repo, then follow the dashboard tables in `docs/DEPLOYMENT.md` (Render first, then Vercel, then set `ALLOWED_ORIGINS`) |
+| Render memory | Budget 240 MB of session data + serial parsing, measured on 10 MB CSVs; watch `session_memory_mb` in `/api/health` after launch |
 | Publication of `aggregate_review` files | Team to confirm (see DATA_MAPPING "Publication policy") |
 | Figures 4.1/4.2 static | Interactive version would need the hexbin GeoJSON to be re-classified as publishable (e.g. after suppressing low-count bins) and a new export run — do not reclassify by hand |
 | Report CI rounding (12.10 vs 12.0946; 0.40 vs 0.3949) | Authors may correct the PDF; the site then needs only the note removed |

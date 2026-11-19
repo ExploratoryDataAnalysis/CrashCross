@@ -260,3 +260,16 @@ def test_rate_limiter_and_validation_shape():
     sid = upload().json()["session_id"]
     r = client.post(f"/api/sessions/{sid}/chat", json={"question": ""})
     assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_request"
+
+
+def test_memory_budget_evicts_and_rejects(monkeypatch):
+    from app import sessions as sess_mod
+    from app.config import Settings
+    monkeypatch.setattr(sess_mod, "settings", Settings(session_memory_budget_mb=1, max_sessions=100))
+    store._s.clear()
+    big = pd.DataFrame({"x": range(80_000)})  # ~0.64 MB; two exceed 1 MB
+    a = store.create(filename="a", file_format="CSV", df=big, overview={}, details={}, notes=[])
+    store.create(filename="b", file_format="CSV", df=big.copy(), overview={}, details={}, notes=[])
+    assert store.get(a.id) is None  # oldest evicted to stay within budget
+    with pytest.raises(MemoryError):
+        store.create(filename="c", file_format="CSV", df=pd.DataFrame({"x": range(300_000)}), overview={}, details={}, notes=[])

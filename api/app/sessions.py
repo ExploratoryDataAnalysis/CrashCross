@@ -65,10 +65,21 @@ class SessionStore:
                 del self._s[k]
             return len(dead)
 
+    @staticmethod
+    def _mb(df: pd.DataFrame) -> float:
+        return float(df.memory_usage(deep=True).sum()) / 1e6
+
+    def memory_mb(self) -> float:
+        return sum(self._mb(s.df) for s in self._s.values())
+
     def create(self, **kw) -> Session:
         self.cleanup()
+        need = self._mb(kw["df"])
+        if need > settings.session_memory_budget_mb:
+            raise MemoryError(f"This dataset needs about {need:.0f} MB in memory, more than this server allows per session.")
         with self._lock:
-            while len(self._s) >= settings.max_sessions:
+            # Evict least-recently-used sessions until both the count and the memory budget fit.
+            while self._s and (len(self._s) >= settings.max_sessions or self.memory_mb() + need > settings.session_memory_budget_mb):
                 oldest = min(self._s.values(), key=lambda s: s.last_access)
                 del self._s[oldest.id]
             sid = secrets.token_urlsafe(24)

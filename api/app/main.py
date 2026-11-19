@@ -43,10 +43,15 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 
+# One upload is parsed at a time: parsing briefly needs ~2x the final DataFrame size, and the
+# free instance has 512 MB. Concurrent uploads wait instead of exhausting memory.
+_parse_lock = asyncio.Semaphore(1)
+
 app = FastAPI(title="EDAgent API", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
+    allow_origin_regex=settings.allowed_origin_regex,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "X-LLM-Api-Key"],
     expose_headers=["Content-Disposition"],
@@ -78,9 +83,9 @@ def _session_payload(s) -> dict:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "sessions": len(store), "ai": chat_mod.ai_status(),
+    return {"status": "ok", "sessions": len(store), "session_memory_mb": round(store.memory_mb(), 1), "ai": chat_mod.ai_status(),
             "limits": {"max_upload_mb": settings.max_upload_mb, "max_rows": settings.max_rows, "max_columns": settings.max_columns,
-                       "session_ttl_minutes": settings.session_ttl_minutes, "supported_extensions": sorted(SUPPORTED_EXTENSIONS)}}
+                       "session_ttl_minutes": settings.session_ttl_minutes, "session_memory_budget_mb": settings.session_memory_budget_mb, "supported_extensions": sorted(SUPPORTED_EXTENSIONS)}}
 
 
 @app.post("/api/sessions")
@@ -90,11 +95,16 @@ async def create_session(request: Request, file: UploadFile = File(...), sheet: 
     raw = await file.read(settings.max_upload_bytes + 1)
     name = re.sub(r"[^\w.\- ()]", "_", (file.filename or "upload"))[:120]
     try:
-        parsed = await asyncio.to_thread(parse_upload, name, raw, sheet)
-        overview = await asyncio.to_thread(build_overview, parsed.df)
+        async with _parse_lock:
+            parsed = await asyncio.to_thread(parse_upload, name, raw, sheet)
+            overview = await asyncio.to_thread(build_overview, parsed.df)
     except IngestError as e:
         _err(422, "invalid_file", str(e))
-    s = store.create(filename=name, file_format=parsed.file_format, df=parsed.df, overview=overview, details=parsed.details, notes=parsed.notes)
+    del raw
+    try:
+        s = store.create(filename=name, file_format=parsed.file_format, df=parsed.df, overview=overview, details=parsed.details, notes=parsed.notes)
+    except MemoryError as e:
+        _err(413, "too_large_in_memory", str(e) + " Try a smaller extract or fewer columns.")
     log.info("session created: %s rows x %s cols (%s)", overview["rows"], overview["columns"], parsed.file_format)
     return _session_payload(s)
 

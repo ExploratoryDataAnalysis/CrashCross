@@ -29,13 +29,18 @@ class Settings:
             if o.strip()
         ]
     )
+    # Optional regex for extra origins, e.g. Vercel preview URLs: ^https://crashcross-[a-z0-9-]+\.vercel\.app$
+    allowed_origin_regex: str | None = os.environ.get("ALLOWED_ORIGIN_REGEX") or None
     # Upload limits. Uploaded data lives only in server memory for the session's lifetime.
     max_upload_mb: int = _int("MAX_UPLOAD_MB", 10)
     max_rows: int = _int("MAX_ROWS", 200_000)
     max_columns: int = _int("MAX_COLUMNS", 300)
     # Sessions: idle expiry and a global cap (least-recently-used session evicted first).
     session_ttl_minutes: int = _int("SESSION_TTL_MINUTES", 60)
-    max_sessions: int = _int("MAX_SESSIONS", 30)
+    # Total in-memory DataFrame budget across sessions (MB). Least-recently-used sessions are
+    # evicted to make room; sized for a 512 MB instance (≈100 MB process + parse headroom).
+    session_memory_budget_mb: int = _int("SESSION_MEMORY_BUDGET_MB", 240)
+    max_sessions: int = _int("MAX_SESSIONS", 8)
     max_results_per_session: int = _int("MAX_RESULTS_PER_SESSION", 100)
     # Simple per-client-IP rate limits (requests per minute).
     upload_rate_per_min: int = _int("UPLOAD_RATE_PER_MIN", 10)

@@ -2,6 +2,14 @@
 
 Newest first. Keep short; details live in HANDOFF / VALIDATION.
 
+## 2026-11-20 — Milestone 5: deployment readiness (Vercel Hobby + Render Free)
+- Fresh-clone build without `analysis/` ✅; Render install in fresh 3.13.7 venv ✅; start command
+  (`--workers 1`) served `/api/health` ✅; CORS allow/deny ✅.
+- Memory: session-data budget (240 MB) with LRU eviction + 413, serialised parsing, MAX_SESSIONS 8.
+- vercel.json no longer rewrites `/data/*`/`/assets/*`; loader rejects HTML as data; health timeout 95 s.
+- `render.yaml` without AI key; `api/.python-version`; `web/.nvmrc`; DEPLOYMENT.md rewritten.
+- Waiting on: personal GitHub repo URL from the user; no deployment performed.
+
 ## 2026-11-20 — Milestone 4: documentation, verification, production checks
 - Docs: README, AGENTS.md, ARCHITECTURE, DATA_MAPPING, EDAGENT, DEPLOYMENT (platform limits checked
   2026-11-20), FEATURES, VALIDATION, HANDOFF, ATTRIBUTION.

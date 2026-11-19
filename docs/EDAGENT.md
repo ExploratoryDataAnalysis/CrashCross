@@ -61,6 +61,6 @@ Raw rows are not sent.
 No accounts, no database, no durable storage. Parsed data and results live in process memory under an
 unguessable token (`secrets.token_urlsafe(24)`), referenced from the browser's `sessionStorage`
 (per tab). Sessions are removed after `SESSION_TTL_MINUTES` (60) without activity (checked on access
-and by a 5-minute janitor), when `MAX_SESSIONS` (30) is exceeded (least recently used first), on
+and by a 5-minute janitor), when `MAX_SESSIONS` (8) or the total in-memory budget `SESSION_MEMORY_BUDGET_MB` (240) would be exceeded (least recently used first; a single dataset larger than the budget is refused with HTTP 413), on
 `DELETE`, and on any restart/redeploy/spin-down. Uploads are buffered transiently by the web
-framework while being received. Rate limits: 10 uploads/min and 12 chat requests/min per client IP.
+framework while being received. Uploads are parsed one at a time to bound peak memory. Rate limits: 10 uploads/min and 12 chat requests/min per client IP.

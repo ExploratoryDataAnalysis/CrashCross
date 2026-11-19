@@ -58,6 +58,8 @@ export function parseCsv(text: string): Row[] {
 function fetchText(url: string): Promise<string> {
   return fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${url}`);
+    // An SPA fallback can answer a missing data file with index.html; never parse that as data.
+    if ((r.headers.get('content-type') ?? '').includes('text/html')) throw new Error(`Data file not found — ${url}`);
     return r.text();
   });
 }
