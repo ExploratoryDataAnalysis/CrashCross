@@ -155,8 +155,8 @@ export function RoundedGridMap() {
           ]}
           layout={{
             margin: { l: 60, r: 10, t: 10, b: 50 },
-            xaxis: { title: { text: 'Longitude (EPSG:4326)' }, showgrid: false },
-            yaxis: { title: { text: 'Latitude' }, scaleanchor: 'x', scaleratio: 1 / Math.cos((40.45 * Math.PI) / 180), showgrid: false },
+            xaxis: { type: 'linear', title: { text: 'Longitude (EPSG:4326)' }, showgrid: false },
+            yaxis: { type: 'linear', title: { text: 'Latitude' }, scaleanchor: 'x', scaleratio: 1 / Math.cos((40.45 * Math.PI) / 180), showgrid: false },
             dragmode: 'pan',
           }}
           config={{ scrollZoom: true }}
