@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { FigureFrame, REPORT_PAGE_IMAGES } from '../components/FigureFrame';
 import { Plot, PALETTE } from '../components/Plot';
 import { Badge, DataTable, Segmented } from '../components/ui';
+import { ReportFigureCrop, type Region } from '../components/ReportFigureCrop';
 import { DATA_BASE, Row, fmtFixed, fmtInt, useCsvs, useJson } from '../lib/data';
 import { Loading } from './figures';
 
@@ -15,27 +16,37 @@ const col = (rows: Row[], k: string) => rows.map((r) => r[k]);
 // ---------------------------------------------------------------------------------
 
 /** A report figure that cannot be reconstructed from publishable data: show the report page. */
+/** Figure regions on the public report pages, as fractions [left, top, right, bottom]. */
+const FIGURE_REGIONS: Record<number, Region> = {
+  26: [0.13, 0.458, 0.87, 0.862], // Figure 4.1
+  27: [0.085, 0.19, 0.915, 0.364], // Figure 4.2
+};
+
+/** A report figure that cannot be rebuilt from publishable data: shows the published figure itself. */
 export function ReferenceImageFigure({
   label, caption, page, reason,
 }: { label: string; caption: string; page: number; itemId?: string; reason: string }) {
   const anchor = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const region = FIGURE_REGIONS[page];
   return (
-    <figure id={anchor} className="my-8 scroll-mt-24 rounded-lg border border-paper-line bg-paper-card shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-paper-line px-4 py-3">
-        <figcaption className="max-w-3xl text-[0.95rem] leading-snug text-ink">
-          <span className="font-semibold">{label}:</span> {caption}
+    <figure id={anchor} aria-labelledby={`${anchor}-caption`} className="my-8 scroll-mt-28 overflow-hidden rounded-lg border border-paper-line bg-paper-card shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-paper-line px-4 py-3 sm:px-5">
+        <figcaption id={`${anchor}-caption`} className="max-w-3xl text-[0.95rem] leading-snug text-ink">
+          <span className="font-semibold">{label}.</span> {caption}
         </figcaption>
-        <Badge tone="neutral">Static report image — not interactive</Badge>
+        <Badge tone="neutral">Image from the report — not interactive</Badge>
       </div>
-      <div className="px-4 py-3">
-        {REPORT_PAGE_IMAGES.has(page) && (
+      <div className="px-3 py-4 sm:px-5">
+        {region ? (
+          <ReportFigureCrop page={page} region={region} label={label} alt={`${label} as published in the report: ${caption}`} />
+        ) : REPORT_PAGE_IMAGES.has(page) && (
           <img src={`${DATA_BASE}/reference_figures/report_page_${page}.png`} loading="lazy"
-            alt={`Report PDF page ${page} showing ${label} as published: ${caption}`}
+            alt={`Report page ${page} showing ${label} as published: ${caption}`}
             className="mx-auto max-h-[85vh] rounded border border-paper-line" />
         )}
-        <p className="mt-3 text-sm text-ink-soft">
-          <strong>Why an image:</strong> {reason}{' '}
-          <Link className="link" to={`/report?page=${page}`}>View page {page} in the report viewer</Link>.
+        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+          <strong className="text-ink">Why an image:</strong> {reason}{' '}
+          <Link className="link" to={`/report?page=${page}`}>See it on page {page} of the report</Link>.
         </p>
       </div>
     </figure>
@@ -93,8 +104,8 @@ export function RoundedGridMap() {
       label="Supplementary map"
       caption={`Historical concentration of located crash reports on a ${dec}-decimal rounded coordinate grid, 2004–2024. Counts are not exposure-adjusted and a grid cell is not a road site.`}
       itemId="supplementary_rounded_grid"
-      exploring={scale !== 'linear'}
-      onReset={() => setScale('linear')}
+      exploring={scale !== 'linear' || dec !== '2'}
+      onReset={() => { setScale('linear'); setDec('2'); setPicked(null); }}
       controls={
         <>
           <Segmented label="Grid resolution" value={dec} onChange={(v) => { setDec(v); setPicked(null); }}
@@ -114,17 +125,17 @@ export function RoundedGridMap() {
             This is <strong>not</strong> Figure 4.1 or 4.2 (those are hexbin maps shown above as report images). It renders the exported
             pandas round-to-{dec}-decimal grid summaries that support the report’s statement that the highest-count cell holds
             2,409 records at the coarse resolution and 472 at the finer one. Empty cells mean no located record was rounded there, not
-            zero risk. Drag to pan, scroll or use the toolbar to zoom, click a cell for its values.
+            zero risk. Drag to pan, scroll to zoom, double-click to reset the zoom, and click a cell for its values.
           </p>
           {heat && (
             <p className="mt-2">
               Grid summary: <strong>{fmtInt(heat.cells)}</strong> occupied cells; <strong>{fmtInt(heat.total)}</strong> located records;
-              highest-count cell <strong>{fmtInt(heat.max)}</strong> records at {heat.maxAt[0]}°N, {heat.maxAt[1]}°.
+              highest-count cell <strong>{fmtInt(heat.max)}</strong> records at {heat.maxAt[0].toFixed(Number(dec))}° N, {Math.abs(heat.maxAt[1]).toFixed(Number(dec))}° W.
             </p>
           )}
           {picked && (
             <p className="mt-2 rounded bg-accent-soft px-3 py-2">
-              Selected cell {picked.lat}°N, {picked.lon}°: <strong>{fmtInt(picked.n)}</strong> crash records over {picked.y} observed years.
+              Selected cell {picked.lat.toFixed(Number(dec))}° N, {Math.abs(picked.lon).toFixed(Number(dec))}° W: <strong>{fmtInt(picked.n)}</strong> crash records over {picked.y} observed years.
             </p>
           )}
         </>

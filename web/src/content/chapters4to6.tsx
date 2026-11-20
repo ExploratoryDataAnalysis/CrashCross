@@ -8,9 +8,9 @@ import {
 import { Table6_1 } from '../research/tables';
 
 const MAP_REASON =
-  'The exported hexbin polygons behind this figure are classified internal_review_only in the export’s access policy, so they are not ' +
-  'published on this website and the map is not reconstructed here. The page image from the report is shown instead. The interactive ' +
-  'supplementary grid map below uses separate, publishable rounded-grid summaries.';
+  'The exact map data behind this figure are restricted to internal review in the analysis export, so this website does not ' +
+  'publish or redraw them. The figure is shown exactly as it appears in the report. The interactive supplementary grid map ' +
+  'below uses separate grid summaries that may be published.';
 
 export function Chapter4() {
   return (
