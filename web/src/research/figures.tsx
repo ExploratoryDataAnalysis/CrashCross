@@ -9,6 +9,12 @@ import { Row, fmtFixed, fmtInt, fmtQ, useCsvs } from '../lib/data';
 // helpers
 // ---------------------------------------------------------------------------------
 
+/** Matplotlib magma_r (as in the notebook): 0% missing = pale, 100% = near-black. */
+const MAGMA_R: [number, string][] = [
+  [0, '#fcfdbf'], [0.125, '#fec287'], [0.25, '#fb8761'], [0.375, '#e55064'], [0.5, '#b5367a'],
+  [0.625, '#812581'], [0.75, '#4f127b'], [0.875, '#1c1044'], [1, '#000004'],
+];
+
 const num = (v: unknown) => (v === null || v === undefined ? NaN : Number(v));
 const col = (rows: Row[], k: string) => rows.map((r) => r[k]);
 
@@ -24,7 +30,7 @@ function PanelGrid({ children, cols = 2 }: { children: ReactNode; cols?: 2 | 3 }
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <h4 className="px-2 text-center text-sm font-semibold text-ink-soft">{title}</h4>
+      <h3 className="px-2 text-center text-sm font-semibold text-ink-soft">{title}</h3>
       {children}
     </div>
   );
@@ -131,7 +137,7 @@ export function Figure2_2() {
             y: col(s.data.d, 'index_0') as string[],
             z: s.data.d.map((r) => years.map((y) => num(r[y]))),
             zmin: 0, zmax: 100,
-            colorscale: 'Magma', reversescale: true,
+            colorscale: MAGMA_R,
             colorbar: { title: { text: 'Missing %' } },
             hovertemplate: '<b>%{y}</b>, %{x}<br>Missing: %{z:.2f}%<extra></extra>',
             xgap: 1, ygap: 1,
@@ -555,7 +561,7 @@ export function Figure3_8() {
       x: idx.map((i) => num(r[i].odds_ratio)),
       error_x: { type: 'data', symmetric: false, array: idx.map((i) => num(r[i].ci_upper_95) - num(r[i].odds_ratio)), arrayminus: idx.map((i) => num(r[i].odds_ratio) - num(r[i].ci_lower_95)), color, thickness: 2 },
       customdata: idx.map((i) => [r[i].ci_lower_95, r[i].ci_upper_95, fmtQ(r[i].fdr_bh_q), r[i].index_0]),
-      hovertemplate: '<b>%{y}</b><br>OR %{x:.2f} (95% CI %{customdata[0]:.2f}–%{customdata[1]:.2f})<br>BH q = %{customdata[2]}<br><span style="font-size:11px">%{customdata[3]}</span><extra></extra>',
+      hovertemplate: '<b>%{y}</b><br>OR %{x:.2f} (95% CI %{customdata[0]:.2f}–%{customdata[1]:.2f})<br>BH-adjusted q = %{customdata[2]}<extra></extra>',
     } as Data;
   };
   const yOrder = r.map((x, i) => `${termLabel(String(x.index_0)).family}: ${labels[i]}`);

@@ -34,7 +34,7 @@ const FINDINGS = [
 export function Overview() {
   return (
     <div>
-      <section className="border-b border-paper-line bg-gradient-to-b from-white to-paper">
+      <section className="border-b border-paper-line bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8 lg:py-14">
           <p className="text-sm font-semibold uppercase tracking-wide text-accent">IT 462 Exploratory Data Analysis · Group B8 · Autumn 2026</p>
           <h1 className="mt-2 max-w-4xl font-serif text-3xl font-semibold leading-tight text-ink sm:text-5xl">

@@ -275,7 +275,7 @@ export function Table5_1() {
           { key: 'brier_score_uncalibrated', label: 'Brier score', align: 'right', format: (v) => fmtFixed(v, 4) },
         ]} footnote={<>
           †At the illustrative fixed 0.50 threshold. Class weighting means this threshold has not been established as a decision threshold. Brier scores are uncalibrated and should not be interpreted as calibrated individual probabilities.
-          <br />*Documented export difference: the report prints the baseline AP as 0.0445; the exact test prevalence is 0.044445246777629344, which rounds to 0.0444 at four decimals. The report’s printed value is shown.
+          <br />*Rounding note: the report prints the baseline as 0.0445. The exact test prevalence is 0.04444… (1,231 of 27,697), which rounds to 0.0444; the report’s printed value is shown.
         </>} />
       )}
     </FigureFrame>
