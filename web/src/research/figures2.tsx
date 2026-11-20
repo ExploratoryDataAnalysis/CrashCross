@@ -424,8 +424,8 @@ export function CurvesFigure() {
               : { type: 'scatter', mode: 'lines', name: 'Chance', x: [0, 1], y: [0, 1], line: { dash: 'dash', color: '#777', width: 1 }, hoverinfo: 'skip' },
           ]}
           layout={{
-            xaxis: { title: { text: kind === 'pr' ? 'Recall' : 'False positive rate' }, range: [0, 1] },
-            yaxis: { title: { text: kind === 'pr' ? 'Precision' : 'True positive rate' }, range: [0, kind === 'pr' ? 0.6 : 1] },
+            xaxis: { type: 'linear', title: { text: kind === 'pr' ? 'Recall' : 'False positive rate' }, range: [0, 1] },
+            yaxis: { type: 'linear', title: { text: kind === 'pr' ? 'Precision' : 'True positive rate' }, range: [0, kind === 'pr' ? 0.6 : 1] },
             legend: { orientation: 'h', y: -0.2 }, margin: { b: 100 },
           }}
         />
@@ -465,7 +465,7 @@ export function UncertaintyFigure() {
             customdata: rows.map((r) => [r.ap_2_5_percentile, r.ap_97_5_percentile]),
             hovertemplate: '<b>%{y}</b><br>AP %{x:.4f}<br>95% block interval %{customdata[0]:.4f}–%{customdata[1]:.4f}<extra></extra>',
           }]}
-          layout={{ margin: { l: 230 }, xaxis: { title: { text: 'Average precision' } } }}
+          layout={{ margin: { l: 230 }, xaxis: { type: 'linear', title: { text: 'Average precision' }, tickformat: '.3f' }, yaxis: { type: 'category' } }}
         />
       )}
     </FigureFrame>
@@ -504,7 +504,7 @@ export function CalibrationFigure() {
               hovertemplate: 'Mean predicted %{x:.4f}<br>Observed %{y:.4f}<br>%{customdata[1]:,} events in %{customdata[0]:,} records<extra></extra>' },
             { type: 'scatter', mode: 'lines', name: 'Perfect calibration', x: [0, 0.15], y: [0, 0.15], line: { dash: 'dash', color: '#777' }, hoverinfo: 'skip' },
           ]}
-          layout={{ xaxis: { title: { text: 'Mean predicted probability' } }, yaxis: { title: { text: 'Observed serious/fatal rate' } }, legend: { orientation: 'h', y: -0.2 } }}
+          layout={{ xaxis: { type: 'linear', title: { text: 'Mean predicted probability' }, tickformat: '.2f' }, yaxis: { type: 'linear', title: { text: 'Observed serious/fatal rate' }, tickformat: '.2f' }, legend: { orientation: 'h', y: -0.2 } }}
         />
       )}
     </FigureFrame>
@@ -531,7 +531,7 @@ export function PermutationFigure() {
             error_x: { type: 'data', array: col(d, 'std_average_precision_drop') as number[] },
             hovertemplate: '<b>%{y}</b><br>Mean AP drop %{x:.4f}<extra></extra>',
           }]}
-          layout={{ margin: { l: 170 }, xaxis: { title: { text: 'Mean drop in average precision (± SD over repeats)' } } }}
+          layout={{ margin: { l: 170 }, xaxis: { type: 'linear', title: { text: 'Mean drop in average precision (± SD over repeats)' }, tickformat: '.3f' }, yaxis: { type: 'category' } }}
         />
       )}
     </FigureFrame>

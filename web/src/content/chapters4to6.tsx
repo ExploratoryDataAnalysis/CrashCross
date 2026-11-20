@@ -144,9 +144,6 @@ export function Chapter4() {
             crashes, plus traffic exposure is what allows a fairer frequency comparison.
           </p>
         </Example>
-        <p className="text-sm">
-          Evidence gates for the analyses not run: <Link className="link" to="/appendices#table-g-4">Table G.4</Link>.
-        </p>
       </S>
     </ChapterLayout>
   );

@@ -235,19 +235,19 @@ export function Figure3_2() {
             <Plot ariaLabel="Line chart of crash records by year, 2004–2024, lowest 9,863 in 2020 and highest 12,908 in 2016." height={280}
               data={[{ type: 'scatter', mode: 'lines+markers', x: col(d.annual, 'CRASH_YEAR') as number[], y: col(d.annual, 'value') as number[],
                 line: { color: '#4c72b0' }, hovertemplate: '%{x}: %{y:,} records<extra></extra>' }]}
-              layout={{ ...small, xaxis: { title: { text: 'Year' }, dtick: 2 }, yaxis: { title: { text: 'Records' } } }} />
+              layout={{ ...small, xaxis: { type: 'linear', title: { text: 'Year' }, dtick: 2 }, yaxis: { type: 'linear', title: { text: 'Records' } } }} />
           </Panel>
           <Panel title="Crash records by month">
             <Plot ariaLabel="Bar chart of crash records by month." height={280} data={[bar(d.monthly, 'CRASH_MONTH', 'count', 'Month')]}
-              layout={{ ...small, xaxis: { title: { text: 'Month' }, type: 'category' }, yaxis: { title: { text: 'Records' } } }} />
+              layout={{ ...small, xaxis: { title: { text: 'Month' }, type: 'category' }, yaxis: { type: 'linear', title: { text: 'Records' } } }} />
           </Panel>
           <Panel title="Crash records by day-of-week code">
             <Plot ariaLabel="Bar chart of crash records by recorded day code 1 to 7." height={280} data={[bar(d.weekday, 'DAY_OF_WEEK', 'count', 'Day code')]}
-              layout={{ ...small, xaxis: { title: { text: 'Recorded day code' }, type: 'category' }, yaxis: { title: { text: 'Records' } } }} />
+              layout={{ ...small, xaxis: { title: { text: 'Recorded day code' }, type: 'category' }, yaxis: { type: 'linear', title: { text: 'Records' } } }} />
           </Panel>
           <Panel title="Crash records by hour">
             <Plot ariaLabel="Bar chart of crash records by valid recorded hour of day, peaking in the late afternoon." height={280} data={[bar(d.hour, 'HOUR_VALID', 'count', 'Hour')]}
-              layout={{ ...small, xaxis: { title: { text: 'Hour of day' }, type: 'category' }, yaxis: { title: { text: 'Records' } } }} />
+              layout={{ ...small, xaxis: { title: { text: 'Hour of day' }, type: 'category' }, yaxis: { type: 'linear', title: { text: 'Records' } } }} />
           </Panel>
         </PanelGrid>
       )}
@@ -293,7 +293,7 @@ export function Figure3_3() {
               data={[{ type: 'scatter', mode: 'lines+markers', name: 'Fatal share', x: col(d.fatal, 'CRASH_YEAR') as number[], y: col(d.fatal, 'fatal_percent_of_known') as number[],
                 line: { color: '#4c72b0' }, customdata: d.fatal.map((r) => [r.fatal_records, r.known_severity_records]),
                 hovertemplate: '%{x}: %{y:.2f}%<br>%{customdata[0]:,} fatal of %{customdata[1]:,} known-severity<extra></extra>' }]}
-              layout={{ ...small, showlegend: false, xaxis: { title: { text: 'Crash year' }, dtick: 2 }, yaxis: { title: { text: 'Percent' } },
+              layout={{ ...small, showlegend: false, xaxis: { type: 'linear', title: { text: 'Crash year' }, dtick: 2 }, yaxis: { type: 'linear', title: { text: 'Percent' }, tickformat: '.2f' },
                 shapes: [{ type: 'line', x0: 2016, x1: 2016, yref: 'paper', y0: 0, y1: 1, line: { color: PALETTE.red, dash: 'dash', width: 1.5 } }],
                 annotations: [{ x: 2016, yref: 'paper', y: 1, text: 'Severity standard changed', showarrow: false, xanchor: 'left', font: { size: 11, color: PALETTE.red } }] }} />
           </Panel>
@@ -302,7 +302,7 @@ export function Figure3_3() {
               data={[{ type: 'scatter', mode: 'lines+markers', x: col(d.sf, 'CRASH_YEAR') as number[], y: col(d.sf, 'serious_fatal_percent_of_known') as number[],
                 line: { color: '#dd8452' }, customdata: d.sf.map((r) => [r.serious_fatal_records, r.known_severity_records]),
                 hovertemplate: '%{x}: %{y:.2f}%<br>%{customdata[0]:,} serious/fatal of %{customdata[1]:,} known-severity<extra></extra>' }]}
-              layout={{ ...small, xaxis: { title: { text: 'Crash year' }, dtick: 1 }, yaxis: { title: { text: 'Percent' } } }} />
+              layout={{ ...small, xaxis: { type: 'linear', title: { text: 'Crash year' }, dtick: 1 }, yaxis: { type: 'linear', title: { text: 'Percent' }, tickformat: '.1f' } }} />
           </Panel>
         </PanelGrid>
       )}
