@@ -1,6 +1,6 @@
 # CrashCross
 
-Interactive website for the IT 462 Exploratory Data Analysis project (Group B8, Dhirubhai Ambani
+Interactive website for the IT 462 Exploratory Data Analysis(EDA) project (Group B8, Dhirubhai Ambani
 University): **police-reported crashes in Allegheny County, Pennsylvania, 2004–2024**.
 
 - **Research presentation** — Overview, the six report chapters (Introduction, Data Cleaning,
@@ -73,3 +73,8 @@ cd web; npm run build                                # typecheck + production bu
 - [AGENTS.md](AGENTS.md) — rules for anyone (human or AI) continuing this work
 
 Data: WPRDC *Allegheny County Crash Data* (publisher metadata lists CC0).
+
+Authors:
+Atharv Trivedi
+Darshan Talati
+Vishesh Shah
