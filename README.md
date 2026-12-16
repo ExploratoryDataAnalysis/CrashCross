@@ -75,6 +75,6 @@ cd web; npm run build                                # typecheck + production bu
 Data: WPRDC *Allegheny County Crash Data* (publisher metadata lists CC0).
 
 Authors:
-Atharv Trivedi
-Darshan Talati
+Atharv Trivedi;
+Darshan Talati;
 Vishesh Shah
